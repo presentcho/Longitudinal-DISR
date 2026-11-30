@@ -17,17 +17,17 @@ library(prodlim)
 
 
 
-source("~/Longitudinal-DISR/funcs/simul2.data.gen.R")
-source("~/Longitudinal-DISR/funcs/basis.tensor.R")
-source("~/Longitudinal-DISR/funcs/energy.tensor.R")
-source("~/Longitudinal-DISR/funcs/gc.fit.R")
-source("~/Longitudinal-DISR/funcs/gc.fit.ho.R")
-source("~/Longitudinal-DISR/funcs/gc.fit.dc.R")
-source("~/Longitudinal-DISR/funcs/sampling.HC.R")
-source("~/Longitudinal-DISR/funcs/ring.dc.R")
-source("~/Longitudinal-DISR/funcs/basis.tensor.local.R")
-source("~/Longitudinal-DISR/funcs/local.fit.R")
-source("~/Longitudinal-DISR/funcs/gc.fit.cv.R")
+source("~/funcs/simul2.data.gen.R")
+source("~/funcs/basis.tensor.R")
+source("~/funcs/energy.tensor.R")
+source("~/funcs/gc.fit.R")
+source("~/funcs/gc.fit.ho.R")
+source("~/funcs/gc.fit.dc.R")
+source("~/funcs/sampling.HC.R")
+source("~/funcs/ring.dc.R")
+source("~/funcs/basis.tensor.local.R")
+source("~/funcs/local.fit.R")
+source("~/funcs/gc.fit.cv.R")
 
 simulation <- function(iter) {
   set.seed(iter)

@@ -2,19 +2,20 @@
 
 gc.fit.dc <- function(idx.sample.tri, Tr, Ver, TV, n.layer, 
                         X, Y, V, M, tij, d, r, L, rho, 
-                        lambda11, lambda12, lambda2){
+                        lambda11, lambda12, lambda2, n.core = 1){
   time.bound<- c(min(tij), max(tij))
   probs <- seq(0, 1, length.out = L + 2)
   time.knots <- quantile(tij, probs = probs)[-c(1, L + 2)]
-  Basis <- basis.tensor(ss = V, tt = tij, V = Ver, Tri = Tr, 
+  Basis <- basis.tensor(ss = V, tt = tij, V = Ver, Tri = Tr,
                         d = d, r = r, time.knots = time.knots, time.bound = time.bound, rho = rho)
   U0 <- Basis$U0
   B0 <- Basis$B0
   Q2 <- Basis$Q2
-  K <- Basis$K
-  P11 <- Basis$D1
-  P12 <- Basis$D2
-  P2 <- kronecker(diag(ncol(X)), as.matrix(crossprod(Q2, K) %*% Q2))
+  # K <- Basis$K
+  # P11 <- Basis$D1
+  # P12 <- Basis$D2
+  # P13 <- Basis$D3
+  # P2 <- kronecker(diag(ncol(X)), as.matrix(crossprod(Q2, K) %*% Q2))
   
   fit.all <- mclapply(idx.sample.tri, function(iter) {
     local.fit(iter, Ver0 = Ver, Tr0 = Tr, TV0 = TV, n.layer = n.layer, 

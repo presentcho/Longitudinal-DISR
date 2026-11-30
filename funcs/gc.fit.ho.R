@@ -2,7 +2,7 @@
 
 gc.fit.ho <- function(X.train, Y.train, M.train, U0.train,
                       X.test, Y.test, M.test, U0.test, 
-                      V, B0, Q2, K, P11, P12, P2, lambda11, lambda12, lambda2){
+                      V, B0, Q2, K, P11, P12, P13, P2, lambda11, lambda12, lambda2){
   # train fit 
   B.tilde <- as.matrix(B0 %*% Q2)
   X.tilde <- M.train * X.train
@@ -10,7 +10,7 @@ gc.fit.ho <- function(X.train, Y.train, M.train, U0.train,
   U.tilde <- M.train * U0.train
   D <- cbind(U.tilde, X.tilde)
   DD <- kronecker(crossprod(D), crossprod(B.tilde))
-  P.lambda <- bdiag(lambda11*P11 + lambda12*P12, lambda2*P2)
+  P.lambda <- bdiag(lambda11*P11 + 2*(lambda11+lambda12)^(0.5)*P12 + lambda12*P13, lambda2*P2)
   lhs <- DD + P.lambda
   rhs1 <- rowSums(sapply(1:nrow(Y.tilde), function(iter)
     as.matrix(kronecker(U.tilde[iter,], crossprod(B.tilde, Y.tilde[iter,])))))

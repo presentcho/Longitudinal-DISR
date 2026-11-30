@@ -14,6 +14,7 @@ local.fit <- function(iter, Ver0, Tr0, TV0, n.layer, X, Y, V, M, tij,
   K.s <- Basis.local$K
   P11.s <- Basis.local$D1
   P12.s <- Basis.local$D2
+  P13.s <- Basis.local$D3
   P2.s <- kronecker(diag(ncol(X)), as.matrix(crossprod(Q2.s, K.s) %*% Q2.s))
   ind.s <- Basis.local$ind.inside
   X <- X
@@ -21,7 +22,7 @@ local.fit <- function(iter, Ver0, Tr0, TV0, n.layer, X, Y, V, M, tij,
   V <- V[ind.s,]
   M <- M
   tij <- tij
-  mfit0 <- gc.fit(X, Y, V, M, U0.s, B0.s, Q2.s, K.s, P11.s, P12.s, P2.s, L, rho,
+  mfit0 <- gc.fit(X, Y, V, M, U0.s, B0.s, Q2.s, K.s, P11.s, P12.s, P13.s, P2.s, L, rho,
                    lambda11=lambda11, lambda12=lambda12, lambda2=lambda2)
   idx.tr <- prodlim::row.match(data.frame(result$V.tr), data.frame(Tr0))
   idx.psi <- rep((idx.tr - 1) * nbasis.tri, each = nbasis.tri) + rep(1:nbasis.tri, times = length(idx.tr))  

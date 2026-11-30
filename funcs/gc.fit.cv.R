@@ -1,6 +1,7 @@
 # gc.fit.cv: select tuning parameters using cross-validation 
 
-gc.fit.cv <- function(nfold, X, Y, V, M, tij, lambda11 = exp(seq(log(0.001), log(1000), length.out = 5)),
+gc.fit.cv <- function(nfold, X, Y, V, M, tij, Ver, Tr, d, r, L, rho,
+                        lambda11 = exp(seq(log(0.001), log(1000), length.out = 5)),
                         lambda12 = exp(seq(log(0.001), log(1000), length.out = 5)),
                         lambda2 = 10^seq(-3,3,by=0.5), iter = 2024){
   time.bound<- c(min(tij), max(tij))
@@ -14,6 +15,7 @@ gc.fit.cv <- function(nfold, X, Y, V, M, tij, lambda11 = exp(seq(log(0.001), log
   K <- Basis$K
   P11 <- Basis$D1
   P12 <- Basis$D2
+  P13 <- Basis$D3
   P2 <- kronecker(diag(Basis$dimU), as.matrix(crossprod(Q2, K) %*% Q2))
   
   cv.function <- function(find.optimal, fix.lambda11, fix.lambda12, fix.lambda2){
@@ -44,7 +46,7 @@ gc.fit.cv <- function(nfold, X, Y, V, M, tij, lambda11 = exp(seq(log(0.001), log
       sse.lambda <- sapply(find.optimal, function(lambda) {
         res <- gc.fit.ho(X.train = X.train, Y.train = Y.train, M.train = M.train, U0.train = U0.train,
                          X.test = X.test, Y.test = Y.test, M.test = M.test, U0.test = U0.test, 
-                         V = V, B0 = B0, Q2 = Q2, K = K, P11 = P11, P12 = P12, P2 = P2,
+                         V = V, B0 = B0, Q2 = Q2, K = K, P11 = P11, P12 = P12, P13 = P13, P2 = P2,
                          lambda11 = ifelse(is.null(fix.lambda11), lambda, fix.lambda11), 
                          lambda12 = ifelse(is.null(fix.lambda12), lambda, fix.lambda12), 
                          lambda2 = ifelse(is.null(fix.lambda2), lambda, fix.lambda2))

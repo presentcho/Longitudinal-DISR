@@ -14,18 +14,22 @@ library(gghilbertstrings)
 library(parallel)
 library(prodlim)
 
-source('funcs/simul2.data.gen.R')
-source('funcs/basis.tensor.R')
-source('funcs/energy.tensor.R')
-source('funcs/gc.fit.R')
-source('funcs/gc.fit.ho.R')
-source('funcs/gc.fit.dc.R')
-source('funcs/sampling.HC.R')
-source('funcs/ring.dc.R')
-source('funcs/basis.tensor.local.R')
-source('funcs/local.fit.R')
-source('funcs/gc.fit.cv.R')
+source('~/funcs/simul2.data.gen.R')
+source('~/funcs/basis.tensor.R')
+source('~/funcs/energy.tensor.R')
+source('~/funcs/gc.fit.R')
+source('~/funcs/gc.fit.ho.R')
+source('~/funcs/gc.fit.dc.R')
+source('~/funcs/sampling.HC.R')
+source('~/funcs/ring.dc.R')
+source('~/funcs/basis.tensor.local.R')
+source('~/funcs/local.fit.R')
+source('~/funcs/gc.fit.cv.R')
+source('~/funcs/locEng.R')
+source('~/funcs/energy.R')
+source('~/funcs/energy.tensor.R')
 
+options(bitmapType = "cairo")
 
 simulation <- function(iter){
   set.seed(iter)
@@ -39,7 +43,8 @@ simulation <- function(iter){
   bivar.true <- cbind(dat$bivar.alpha, dat$bivar.beta)
   trivar.true <- dat$tri.alpha
   # Find optimal turning paramters
-  cv.fit <- gc.fit.cv(nfold=5,X=X, Y=Y, V=V, M=M, tij=tij)
+  cv.fit <- gc.fit.cv(nfold=5, X=X, Y=Y, V=V, M=M, tij=tij,
+                      Ver=Ver, Tr=Tr, d=d, r=r, L=L, rho=rho)
   
   lambda11.optimal <- cv.fit$lambda11
   lambda12.optimal <- cv.fit$lambda12
@@ -52,9 +57,10 @@ simulation <- function(iter){
   
   # Fit the HD model to estimate proposed coefficient functions
   fit.dc <- gc.fit.dc(idx.sample.tri = idx.sample.tri, Tr = Tr, Ver = Ver, TV = TV, 
-                                  n.layer = n.layer, X = X, Y = Y, V = V, M= M, tij = tij,
-                                  d=d, r=r, L=L, rho=rho, 
-                      lambda11=lambda11.optimal, lambda12 = lambda12.optimal, lambda2= lambda2.optimal)
+                      n.layer = n.layer, X = X, Y = Y, V = V, M= M, tij = tij,
+                      d=d, r=r, L=L, rho=rho, 
+                      lambda11=lambda11.optimal, lambda12 = lambda12.optimal, lambda2= lambda2.optimal,
+                      n.core = n.core)
   bivar.est <- as.matrix(fit.dc$bivar.est)
   trivar.est <- as.matrix(fit.dc$trivar.est)
   
@@ -69,9 +75,10 @@ simulation <- function(iter){
     t.s <- tij[sampling]
     
     fit.b <- gc.fit.dc(idx.sample.tri = idx.sample.tri, Tr = Tr, Ver = Ver, TV = TV, 
-                          n.layer = n.layer, X = X.s, Y = Y.s, V = V, M= M.s, tij = t.s,
-                          d=d, r=r, L=L, rho=rho,
-                          lambda11=lambda11.optimal, lambda12 = lambda12.optimal, lambda2= lambda2.optimal)
+                       n.layer = n.layer, X = X.s, Y = Y.s, V = V, M= M.s, tij = t.s,
+                       d=d, r=r, L=L, rho=rho,
+                       lambda11=lambda11.optimal, lambda12 = lambda12.optimal, lambda2= lambda2.optimal,
+                       n.core = n.core)
     boot_beta[,,b] <- as.matrix(fit.b$bivar.est)
     boot_trivar[[b]] <- as.matrix(fit.b$trivar.est)
   }
@@ -87,7 +94,7 @@ simulation <- function(iter){
   bivar.coverage.upper.95 <- bivar.est + qnorm(1-0.05/2)*bivar.se.mat
   bivar.covered.95 <- (bivar.true >= bivar.coverage.lower.95) & (bivar.true <= bivar.coverage.upper.95)
   covered.bivar.95 <- colMeans(bivar.covered.95)
- 
+  
   # Bias and MISE
   trivar.all <- c()
   trivar.bias <- c()
@@ -110,7 +117,7 @@ simulation <- function(iter){
 L <- 3
 rho <- 3
 nT <- 6
-n.samp <- 20; n.layer <- 2; n.core <- 2
+n.samp <- 20; n.layer <- 3; n.core <- 8
 n <- 100; d <- 2; r <- 1
 nboot<- 100
 
@@ -138,3 +145,10 @@ round(colMeans(bias_mat), 4)
 round(colMeans(MISE_mat), 4)
 round(colMeans(var_mat), 4)
 round(colMeans(CP_mat), 4)
+
+
+cat('report: \n')
+round(colMeans(bias_mat)*10^3, 2)
+round(colMeans(MISE_mat)*10^2, 2)
+round(colMeans(var_mat)*10^2, 2)
+round(colMeans(bivar_cr_mat_95)*10^2, 2)

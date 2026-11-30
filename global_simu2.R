@@ -9,13 +9,17 @@ library(mgcv)
 library(splines2)
 library(Matrix)
 require(MGLM)
-source('funcs/simul2.data.gen.R')
-source('funcs/basis.tensor.R')
-source('funcs/energy.tensor.R')
-source('funcs/gc.fit.R')
-source('funcs/gc.fit.cv.R')
-source('funcs/gc.fit.ho.R')
+source('~/funcs/simul2.data.gen.R')
+source('~/funcs/basis.tensor.R')
+source('~/funcs/energy.tensor.R')
+source('~/funcs/gc.fit.R')
+source('~/funcs/gc.fit.cv.R')
+source('~/funcs/gc.fit.ho.R')
+source('~/funcs/locEng.R')
+source('~/funcs/energy.R')
+source('~/funcs/energy.tensor.R')
 
+options(bitmapType = "cairo")
 simulation <- function(iter){
   set.seed(iter)
   # Generate datasets and true coefficient parameters
@@ -38,16 +42,18 @@ simulation <- function(iter){
   K <- Basis$K
   P11 <- Basis$D1
   P12 <- Basis$D2
+  P13 <- Basis$D2
   P2 <- kronecker(diag(ncol(X)), as.matrix(crossprod(Q2, K) %*% Q2))
   
   # Find optimal tuning parameters 
-  cv.fit <- gc.fit.cv(nfold=5,X=X, Y=Y, V=V, M=M, tij=tij)
+  cv.fit <- gc.fit.cv(nfold=5, X=X, Y=Y, V=V, M=M, tij=tij,
+                      Ver=Ver, Tr=Tr, d=d, r=r, L=L, rho=rho)
   lambda11.optimal <- cv.fit$lambda11
   lambda12.optimal <- cv.fit$lambda12
   lambda2.optimal <- cv.fit$lambda2
   
   # Estimate coefficient functions
-  res <- gc.fit(X, Y, V, M, U0, B0, Q2, K, P11, P12, P2, L, rho,
+  res <- gc.fit(X, Y, V, M, U0, B0, Q2, K, P11, P12, P13, P2, L, rho,
                  lambda11=lambda11.optimal, lambda12=lambda12.optimal, lambda2=lambda2.optimal)
   bivar.true <- cbind(dat$bivar.alpha, dat$bivar.beta)
   bivar.est <- res$bivar.est
@@ -63,7 +69,7 @@ simulation <- function(iter){
     Y.s <- Y[sampling,]
     M.s <- M[sampling]
     U0.s <- U0[sampling,]
-    b.res <- gc.fit(X.s, Y.s, V.s, M.s, U0.s, B0, Q2, K, P11, P12, P2, L, rho,
+    b.res <- gc.fit(X.s, Y.s, V.s, M.s, U0.s, B0, Q2, K, P11, P12, P13, P2, L, rho,
                    lambda11=lambda11.optimal, lambda12=lambda12.optimal, lambda2=lambda2.optimal)
     boot_beta[,,b] <- b.res$bivar.est
     boot_trivar[[b]] <- b.res$trivar.est
@@ -132,3 +138,10 @@ round(colMeans(bias_mat),4)
 round(colMeans(MISE_mat),4)
 round(colMeans(var_mat),4)
 round(colMeans(bivar_cr_mat_95), 4)
+
+
+cat('report: \n')
+round(colMeans(bias_mat)*10^3, 2)
+round(colMeans(MISE_mat)*10^2, 2)
+round(colMeans(var_mat)*10^2, 2)
+round(colMeans(bivar_cr_mat_95)*10^2, 2)

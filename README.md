@@ -72,6 +72,12 @@ The following scripts reproduce the results and figures presented in the paper. 
     * example_code/simu2.example.R: Code example for the HD method in Simulation Study II.
 * Model Checking & Prediction (Section 5):
     * example_code/comparision.example.R: Demonstrates the prediction performance and model evaluation.
+* Tables 1–3 (Supplementary Materials):
+    * Reproducible using global_simu1.R and HD_simul1.R by changing sample size, triangulation, and number of subregions in the code.
+* Table 4 (Supplementary Materials):
+    * Reproducible using global_simu2.R and HD_simu2.R by changing sample size, triangulation, and number of subregions in the code.
+* Table 5 (Supplementary Materials):
+    * Reproducible using the code in the supp/ folder.
 
 ---
 

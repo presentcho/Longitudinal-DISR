@@ -13,6 +13,7 @@ library(MGLM)
 library(parallel)
 library(colorRamps)
 library(gghilbertstrings)
+library(prodlim)
 source('../funcs/simul2.data.gen.R')
 source('../funcs/basis.tensor.R')
 source('../funcs/energy.tensor.R')
@@ -25,6 +26,8 @@ source('../funcs/ring.dc.R')
 source('../funcs/basis.tensor.local.R')
 source('../funcs/local.fit.R')
 source('../funcs/gc.fit.cv.R')
+source('../funcs/locEng.R')
+source('../funcs/energy.R')
 
 # Initialize model parameters (Sample size, degree, and smoothness)
 L <- 3
@@ -74,16 +77,18 @@ Q2 <- Basis$Q2
 K <- Basis$K
 P11 <- Basis$D1
 P12 <- Basis$D2
+P13 <- Basis$D3
 P2 <- kronecker(diag(ncol(X)), as.matrix(crossprod(Q2, K) %*% Q2))
 
 # Find optimal tuning parameters via Cross-Validation 
-cv.fit <- gc.fit.cv(nfold=5,X=X, Y=Y, V=V, M=M, tij=tij)
+cv.fit <- gc.fit.cv(nfold=5, X=X, Y=Y, V=V, M=M, tij=tij,
+                    Ver=Ver, Tr=Tr, d=d, r=r, L=L, rho=rho)
 lambda11.optimal <- cv.fit$lambda11
 lambda12.optimal <- cv.fit$lambda12
 lambda2.optimal <- cv.fit$lambda2
 
 # Fit the global model to estimate proposed coefficient functions
-res <- gc.fit(X, Y, V, M, U0, B0, Q2, K, P11, P12, P2, L, rho,
+res <- gc.fit(X, Y, V, M, U0, B0, Q2, K, P11, P12, P13, P2, L, rho,
               lambda11=lambda11.optimal, lambda12=lambda12.optimal, lambda2=lambda2.optimal)
 global.bivar.est <- res$bivar.est
 global.trivar.est <- res$trivar.est
@@ -111,7 +116,8 @@ idx.sample.tri <- sampling.res$sample.tri
 fit.dc <- gc.fit.dc(idx.sample.tri = idx.sample.tri, Tr = Tr, Ver = Ver, TV = TV, 
                     n.layer = n.layer, X = X, Y = Y, V = V, M= M, tij = tij,
                     d=d, r=r, L=L, rho=rho, 
-                    lambda11=lambda11.optimal, lambda12 = lambda12.optimal, lambda2= lambda2.optimal)
+                    lambda11=lambda11.optimal, lambda12 = lambda12.optimal, lambda2= lambda2.optimal,
+                    n.core = n.core)
 HD.bivar.est <- as.matrix(fit.dc$bivar.est)
 HD.trivar.est <- as.matrix(fit.dc$trivar.est)
 

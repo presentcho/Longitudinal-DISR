@@ -146,9 +146,8 @@ round(colMeans(MISE_mat), 4)
 round(colMeans(var_mat), 4)
 round(colMeans(CP_mat), 4)
 
-
 cat('report: \n')
 round(colMeans(bias_mat)*10^3, 2)
 round(colMeans(MISE_mat)*10^2, 2)
 round(colMeans(var_mat)*10^2, 2)
-round(colMeans(bivar_cr_mat_95)*10^2, 2)
+round(colMeans(CP_mat)*10^2, 2)

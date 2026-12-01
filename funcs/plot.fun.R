@@ -13,7 +13,7 @@ plot.fun <- function(uu, vv, alpha, beta, hs, ind.inside){
   hs2 <- data.frame(V1 = hs$V1 - 0.085, V2 = hs$V2)
   hs2$V1 <- ifelse(hs2$V1 < 0, hs2$V1 + 0.085, hs2$V1)
   for (i in c(3:ncol(df))){
-    p <- ggplot(df, aes(uu, vv)) + geom_raster(aes(fill = df[,i]))+ geom_polygon(hs2, mapping = aes(V1, V2), inherit.aes=F, color = 'black', fill = NA, size = 0.7) +
+    p <- ggplot(df, aes(uu, vv)) + geom_raster(aes(fill = df[,i]))+ geom_polygon(hs2, mapping = aes(V1, V2), inherit.aes=F, color = 'black', fill = NA, linewidth = 0.7) +
       scale_fill_gradientn(colours = matlab.like(104), limits = c(-4.5, 5), na.value = 'transparent') +
       theme(panel.background = element_blank(),
             axis.text.x = element_blank(),
